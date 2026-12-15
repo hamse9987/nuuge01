@@ -97,7 +97,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const [loading, setLoading] = useState(false);
 
   const [supportWhatsapp, setSupportWhatsapp] = useState('');
-  const [supportEmail, setSupportEmail] = useState('');
   const [savingSupport, setSavingSupport] = useState(false);
   const [supportSavedNote, setSupportSavedNote] = useState<string | null>(null);
   const [supportError, setSupportError] = useState<string | null>(null);
@@ -151,7 +150,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         setUsers(data.users ?? []);
         if (data.supportContact) {
           setSupportWhatsapp(data.supportContact.whatsapp || '');
-          setSupportEmail(data.supportContact.email || '');
         }
       }
     } finally {
@@ -230,15 +228,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     try {
       const data = await apiAdminSaveSupportContact(adminToken, {
         whatsapp: supportWhatsapp.trim(),
-        email: supportEmail.trim(),
+        email: '',
       });
       if (!data.ok || !data.supportContact) {
-        setSupportError(data.error || 'Could not save support contact.');
+        setSupportError(data.error || 'Could not save WhatsApp number.');
         return;
       }
       setSupportWhatsapp(data.supportContact.whatsapp || '');
-      setSupportEmail(data.supportContact.email || '');
-      setSupportSavedNote('Saved — users see this when registering.');
+      setSupportSavedNote('Saved — users see this WhatsApp number on Contact support.');
       window.setTimeout(() => setSupportSavedNote(null), 2500);
     } finally {
       setSavingSupport(false);
@@ -727,10 +724,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 <section className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl p-5 space-y-3.5">
                   <div>
                     <h2 className="font-display text-base font-bold">
-                      Admin Contact for New Users
+                      Admin WhatsApp Support
                     </h2>
                     <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                      Shown on registration &amp; activation screens so users can contact you via WhatsApp or Email.
+                      Shown on Contact support so users can message your WhatsApp number directly.
                     </p>
                   </div>
                   <form onSubmit={handleSaveSupportContact} className="space-y-3">
@@ -742,31 +739,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         <MessageCircle className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                           type="tel"
+                          required
                           value={supportWhatsapp}
                           onChange={(e) => {
                             setSupportWhatsapp(e.target.value);
                             setSupportError(null);
                           }}
-                          placeholder="Geli lambarkaaga WhatsApp"
+                          placeholder="Geli lambarkaaga WhatsApp (e.g. 252657...)"
                           className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-sm font-mono-tabular focus:outline-none focus:border-[var(--accent-primary)]"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-                        Your Support Email
-                      </label>
-                      <div className="relative">
-                        <Mail className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
-                        <input
-                          type="email"
-                          value={supportEmail}
-                          onChange={(e) => {
-                            setSupportEmail(e.target.value);
-                            setSupportError(null);
-                          }}
-                          placeholder="Tusaale: xamseabdi737@gmail.com"
-                          className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-sm focus:outline-none focus:border-[var(--accent-primary)]"
                         />
                       </div>
                     </div>
@@ -779,7 +759,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       disabled={savingSupport}
                       className="w-full py-2 rounded-xl bg-[var(--bg-muted)] hover:bg-[var(--border-hairline)] text-xs font-semibold text-[var(--text-primary)] disabled:opacity-40 transition-colors"
                     >
-                      {savingSupport ? 'Saving...' : 'Save Contact Info'}
+                      {savingSupport ? 'Saving...' : 'Save WhatsApp Number'}
                     </button>
                   </form>
                 </section>

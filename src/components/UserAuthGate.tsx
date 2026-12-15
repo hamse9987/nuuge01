@@ -248,12 +248,6 @@ export const UserAuthGate: React.FC<UserAuthGateProps> = ({
     support.whatsapp.length >= 7
       ? `https://wa.me/${support.whatsapp}?text=${encodeURIComponent(contactMessage)}`
       : null;
-  const emailHref =
-    support.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(support.email)
-      ? `mailto:${encodeURIComponent(support.email)}?subject=${encodeURIComponent(
-          'Nuuge License Activation Request',
-        )}&body=${encodeURIComponent(contactMessage)}`
-      : null;
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col justify-between p-5 sm:p-6">
@@ -524,7 +518,13 @@ export const UserAuthGate: React.FC<UserAuthGateProps> = ({
               Need a key?{' '}
               <button
                 type="button"
-                onClick={() => setShowSupport((v) => !v)}
+                onClick={() => {
+                  const next = !showSupport;
+                  setShowSupport(next);
+                  if (next) {
+                    void apiGetSupportContact().then((sc) => setSupport(sc));
+                  }
+                }}
                 className="font-semibold text-[var(--accent-primary)] hover:underline underline-offset-4"
               >
                 Contact support
@@ -537,40 +537,26 @@ export const UserAuthGate: React.FC<UserAuthGateProps> = ({
                   Signed in as {userProfile?.email}
                 </div>
                 <p className="text-xs text-[var(--text-muted)]">
-                  Account-kaagu wuxuu gaaray Admin-ka. La xidhiidh si uu kuu siiyo ama kuu furo key-gaaga.
+                  {waHref
+                    ? 'Ku dir fariin WhatsApp Admin-ka si uu kuu siiyo ama kuu furo key-gaaga.'
+                    : 'Admin-ku weli ma gelin lambarka WhatsApp-ka.'}
                 </p>
-                <div className="grid grid-cols-2 gap-2">
-                  {waHref ? (
-                    <a
-                      href={waHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[var(--accent-primary)] text-white text-xs font-semibold hover:bg-[var(--accent-hover)] transition-colors"
-                    >
-                      <MessageCircle className="w-4 h-4 shrink-0" />
-                      WhatsApp
-                    </a>
-                  ) : (
-                    <span className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[var(--bg-muted)] text-[var(--text-muted)] text-xs font-semibold opacity-65">
-                      <MessageCircle className="w-4 h-4 shrink-0" />
-                      WhatsApp
-                    </span>
-                  )}
-                  {emailHref ? (
-                    <a
-                      href={emailHref}
-                      className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[var(--accent-tint)] text-[var(--accent-tint-fg)] text-xs font-semibold hover:opacity-90 transition-colors"
-                    >
-                      <Mail className="w-4 h-4 shrink-0" />
-                      Email Admin
-                    </a>
-                  ) : (
-                    <span className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[var(--bg-muted)] text-[var(--text-muted)] text-xs font-semibold opacity-65">
-                      <Mail className="w-4 h-4 shrink-0" />
-                      Email
-                    </span>
-                  )}
-                </div>
+                {waHref ? (
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[var(--accent-primary)] text-white text-xs font-semibold hover:bg-[var(--accent-hover)] transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4 shrink-0" />
+                    WhatsApp (+{support.whatsapp})
+                  </a>
+                ) : (
+                  <span className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[var(--bg-muted)] text-[var(--text-muted)] text-xs font-semibold opacity-65">
+                    <MessageCircle className="w-4 h-4 shrink-0" />
+                    WhatsApp Admin
+                  </span>
+                )}
               </div>
             )}
 

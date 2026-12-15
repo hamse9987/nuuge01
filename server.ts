@@ -84,7 +84,7 @@ function assertSafeStorePath(targetPath: string): string {
 
 const DEFAULT_SUPPORT_CONTACT: SupportContact = {
   whatsapp: '',
-  email: 'xamseabdi737@gmail.com',
+  email: '',
 };
 
 function sanitizeSupportContact(raw: Partial<SupportContact> | undefined): SupportContact {

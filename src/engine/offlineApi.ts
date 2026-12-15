@@ -102,7 +102,7 @@ const CUSTOM_API_BASE_KEY = 'nuuge_api_base_v1';
 
 const DEFAULT_SUPPORT: SupportContact = {
   whatsapp: '',
-  email: 'xamseabdi737@gmail.com',
+  email: '',
 };
 
 const ENV_API_BASE =
