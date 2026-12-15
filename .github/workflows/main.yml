@@ -1,5 +1,5 @@
 
-name: Build Android APK
+name: Build Nuuge Android APK
 
 on:
   workflow_dispatch:
@@ -12,18 +12,23 @@ permissions:
 
 jobs:
   build:
+    name: Build Android APK
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
 
     steps:
+      # 1. Checkout repository
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 2. Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
 
+      # 3. Check project files
       - name: Check project files
         run: |
           if [ ! -f package.json ]; then
@@ -31,36 +36,38 @@ jobs:
             exit 1
           fi
 
+          echo "Project files found successfully"
+
+      # 4. Install dependencies
       - name: Install dependencies
         run: npm install --legacy-peer-deps
 
-      - name: Build web app
-        env:
-          NUUGE_ADMIN_PASSWORD: ${{ secrets.ADMIN_KEY }}
+      # 5. Install Capacitor
+      - name: Install Capacitor
+        run: |
+          npm install @capacitor/core@latest \
+            @capacitor/cli@latest \
+            @capacitor/android@latest \
+            --legacy-peer-deps
+
+      # 6. Build web application
+      - name: Build web application
         run: npm run build
 
-      - name: Detect web build folder
+      # 7. Detect build directory
+      - name: Detect build directory
         run: |
           if [ -d "dist" ]; then
             echo "WEB_DIR=dist" >> "$GITHUB_ENV"
           elif [ -d "build" ]; then
             echo "WEB_DIR=build" >> "$GITHUB_ENV"
           else
-            echo "ERROR: No dist or build folder found"
+            echo "ERROR: Build directory not found"
             exit 1
           fi
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - name: Install Capacitor packages
-        run: |
-          npm install @capacitor/core @capacitor/cli @capacitor/android --legacy-peer-deps
-
-      - name: Create Capacitor config if missing
+      # 8. Create Capacitor configuration
+      - name: Configure Capacitor
         run: |
           if [ ! -f capacitor.config.ts ] && \
              [ ! -f capacitor.config.json ] && \
@@ -73,53 +80,57 @@ jobs:
             "webDir": "$WEB_DIR"
           }
           EOF
-
           fi
 
-      - name: Setup Capacitor Android
+      # 9. Setup Java
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # 10. Setup Android platform
+      - name: Setup Android platform
         run: |
           if [ ! -d android ]; then
             npx cap add android
           fi
 
           npx cap sync android
-          node scripts/configure-android.mjs
 
+      # 11. Verify Android project
       - name: Verify Android project
         run: |
           if [ ! -f android/gradlew ]; then
-            echo "ERROR: Android Gradle wrapper is missing"
+            echo "ERROR: Gradle wrapper missing"
             exit 1
           fi
 
-          if [ ! -f android/app/build.gradle ] && \
-             [ ! -f android/app/build.gradle.kts ]; then
-            echo "ERROR: Android app Gradle file is missing"
-            exit 1
-          fi
-
+      # 12. Build APK
       - name: Build APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
+      # 13. Verify APK
       - name: Verify APK
         run: |
           APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
 
           if [ ! -f "$APK_PATH" ]; then
-            echo "ERROR: APK was not generated"
+            echo "ERROR: APK generation failed"
             exit 1
           fi
 
+          echo "APK generated successfully"
           ls -lh "$APK_PATH"
 
-      - name: Upload APK
+      # 14. Upload APK
+      - name: Upload Nuuge APK
         uses: actions/upload-artifact@v4
         with:
-          name: nuuge-apk
+          name: Nuuge-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
-```
