@@ -1,4 +1,4 @@
-
+```yaml
 name: Build Android APK
 
 on:
@@ -35,6 +35,8 @@ jobs:
         run: npm install --legacy-peer-deps
 
       - name: Build web app
+        env:
+          NUUGE_ADMIN_PASSWORD: ${{ secrets.ADMIN_KEY }}
         run: npm run build
 
       - name: Detect web build folder
@@ -120,3 +122,4 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
+```
